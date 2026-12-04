@@ -1,6 +1,6 @@
 {
   "name": "glyphguard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Catch hidden instructions aimed at AI agents (invisible Unicode, bidi tricks, look-alike letters, hidden comments) before your agent reads them. Zero dependencies, offline, CI-ready.",
   "keywords": [
     "prompt-injection",

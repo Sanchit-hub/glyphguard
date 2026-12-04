@@ -86,7 +86,7 @@ Findings show up as annotations on the pull request at the exact line, and in th
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/Sanchit-hub/glyphguard
-    rev: v1.0.0
+    rev: v1.0.1
     hooks:
       - id: glyphguard
 ```

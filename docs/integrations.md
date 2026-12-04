@@ -72,7 +72,7 @@ With the [pre-commit](https://pre-commit.com/) framework, add to `.pre-commit-co
 ```yaml
 repos:
   - repo: https://github.com/Sanchit-hub/glyphguard
-    rev: v1.0.0
+    rev: v1.0.1
     hooks:
       - id: glyphguard
 ```
