@@ -51,7 +51,7 @@ Layout:
 
 1. Move the "Unreleased" notes in `CHANGELOG.md` under a new version heading and update `version` in `package.json`.
 2. Commit, then tag and push: `git tag v1.2.3 && git push origin main v1.2.3`.
-3. The release workflow runs the tests, publishes to npm (when the `NPM_TOKEN` secret is set), creates the GitHub release, and moves the `v1` tag used by the GitHub Action.
+3. The release workflow runs the tests, creates the GitHub release, moves the `v1` tag used by the GitHub Action, and publishes to npm through npm trusted publishing (no token needed; set up once in the package settings on npmjs.com).
 
 ## Code of conduct
 
