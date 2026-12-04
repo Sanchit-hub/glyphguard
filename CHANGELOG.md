@@ -7,7 +7,7 @@ All notable changes to GlyphGuard are documented in this file. The format follow
 ## [1.0.1] - 2026-12-04
 
 ### Fixed
-- `--changed` on Windows when the folder path uses short 8.3 names (such as `C:\\Users\\RUNNER~1`): paths are now compared with the native realpath.
+- `--changed` on Windows when the folder path uses short 8.3 names (such as `C:\Users\RUNNER~1`): paths are now compared with the native realpath.
 - Line endings stay LF on Windows checkouts (`.gitattributes`).
 
 ## [1.0.0] - 2026-12-04
