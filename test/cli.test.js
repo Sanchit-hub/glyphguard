@@ -242,7 +242,7 @@ test('CLI exits 2 on missing path or invalid usage, and 0 on --help / --version'
   }
 });
 
-test('bin/glyphguard.js has a working node shebang', () => {
+test('bin/glyphguard.js has a working node shebang', { skip: process.platform === 'win32' ? 'Windows does not run shebang scripts directly' : false }, () => {
   const out = execFileSync(CLI_PATH, ['--version'], { encoding: 'utf8' });
   assert.match(out.trim(), /^\d+\.\d+\.\d+/);
 });
@@ -739,7 +739,7 @@ test('CI files (action.yml, .pre-commit-hooks.yaml, package.json, CHANGELOG.md) 
   assert.ok(changelog.includes(`## [${pkg.version}]`), 'CHANGELOG must have an entry for the package version');
 });
 
-test('D1-1: --changed and --fix refuse symlinked parent directories and outside realpaths, counting for --fail-on-skip', () => {
+test('D1-1: --changed and --fix refuse symlinked parent directories and outside realpaths, counting for --fail-on-skip', { skip: process.platform === 'win32' ? 'symlinks need admin rights on Windows' : false }, () => {
   const repoDir = makeTempDir();
   const outsideDir = makeTempDir();
   try {
@@ -859,7 +859,7 @@ function runActionSteps(checkoutDir, runnerTemp, inputs) {
   };
 }
 
-test('D1-2: action.yml writes SARIF to $RUNNER_TEMP via step output and never writes into checkout', () => {
+test('D1-2: action.yml writes SARIF to $RUNNER_TEMP via step output and never writes into checkout', { skip: process.platform === 'win32' ? 'action steps are tested with POSIX bash on Linux and macOS' : false }, () => {
   const checkoutDir = makeTempDir();
   const runnerTemp = makeTempDir();
   try {
@@ -891,7 +891,7 @@ test('D1-2: action.yml writes SARIF to $RUNNER_TEMP via step output and never wr
   }
 });
 
-test('action.yml passes exclude, fail-on and annotations safely', () => {
+test('action.yml passes exclude, fail-on and annotations safely', { skip: process.platform === 'win32' ? 'action steps are tested with POSIX bash on Linux and macOS' : false }, () => {
   const checkoutDir = makeTempDir();
   const runnerTemp = makeTempDir();
   try {
@@ -1005,7 +1005,7 @@ test('D1-4: --fix refuses invalid UTF-8 files without modifying them and preserv
   }
 });
 
-test('D1-5: --changed reports non-UTF-8 filenames as skipped for --fail-on-skip and reads valid byte paths exactly', () => {
+test('D1-5: --changed reports non-UTF-8 filenames as skipped for --fail-on-skip and reads valid byte paths exactly', { skip: process.platform === 'win32' ? 'Windows file names are always Unicode' : false }, () => {
   // Part A: real git repo (if filesystem supports non-UTF-8 filenames, e.g., Linux)
   const fsRepo = makeTempDir();
   try {
@@ -1255,7 +1255,7 @@ test('E2: --fix warns and falls back to rename when hard links are unavailable',
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stderr, /Warning: .*race window is not closed on this filesystem/);
     assert.equal(readFileSync(target, 'utf8'), 'ab\n');
-    assert.equal(statSync(target).mode & 0o777, 0o640);
+    if (process.platform !== 'win32') assert.equal(statSync(target).mode & 0o777, 0o640);
     assert.deepEqual(readdirSync(dir).sort(), ['fallback.txt', 'no-hard-links.mjs']);
   } finally {
     rmSync(dir, { recursive: true, force: true });

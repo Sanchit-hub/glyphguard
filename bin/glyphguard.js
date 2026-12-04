@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, parse, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -14,7 +14,8 @@ import {
   SKIP_DIRS,
   summarizeFindings,
   verifyPathSafety,
-  scanTextDetailed
+  scanTextDetailed,
+  realPath
 } from '../src/scan.js';
 import { RULES, sanitizeMessageText } from '../src/rules.js';
 import { CONFIG_FILE_NAME, loadConfigFile, normalizeRuleSettings, parseRuleList } from '../src/policy.js';
@@ -447,7 +448,7 @@ function findRepoLexicalRoot(absTarget, repoReal) {
   while (true) {
     let curReal = null;
     try {
-      curReal = realpathSync(cur);
+      curReal = realPath(cur);
     } catch {
       return null;
     }
@@ -517,7 +518,7 @@ function resolveChangedPaths(targetPaths, ref) {
       topEnd--;
     }
     const topLevelTrimmed = topLevelBuf.subarray(0, topEnd);
-    const repoReal = realpathSync(topLevelTrimmed);
+    const repoReal = realPath(topLevelTrimmed);
 
     if (!repoCache.has(repoReal)) {
       try {
@@ -560,7 +561,7 @@ function resolveChangedPaths(targetPaths, ref) {
       continue;
     }
 
-    const targetReal = realpathSync(targetPath);
+    const targetReal = realPath(targetPath);
     const isDir = stat.isDirectory();
     const targetRelPrefixBuf = lexicalInfo.targetParts.length > 0
       ? Buffer.from(lexicalInfo.targetParts.join('/') + '/', 'utf8')

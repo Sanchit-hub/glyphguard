@@ -24,6 +24,12 @@ import {
 } from './rules.js';
 import { applyPolicy, createExcludeMatcher } from './policy.js';
 
+// On Windows, the native call also expands short 8.3 names (like RUNNER~1), so paths from git and
+// from the user compare equal.
+export function realPath(p) {
+  return process.platform === 'win32' ? realpathSync.native(p) : realpathSync(p);
+}
+
 export const DEFAULT_MAX_SIZE = 5_000_000;
 const BINARY_CHECK_BYTES = 8000;
 export const SKIP_DIRS = new Set(['.git', 'node_modules', '.office']);
@@ -208,7 +214,7 @@ export function verifyPathSafety(rootPath, rootReal, filePath, fsPath = filePath
 
   let fileReal;
   try {
-    fileReal = realpathSync(fsPath);
+    fileReal = realPath(fsPath);
   } catch (err) {
     if (err && err.code === 'ENOENT') {
       return { ok: false, code: 'ENOENT', reason: 'file does not exist' };
@@ -414,7 +420,7 @@ function walkPaths(paths, options, onFile) {
     }
     const curRootInfo = rootInfo || {
       rootPath: targetPath,
-      rootReal: realpathSync(targetPath),
+      rootReal: realPath(targetPath),
       relSegments: null,
       ignoreMissing: false
     };
@@ -510,7 +516,7 @@ export function scanPaths(paths, options = {}) {
     let agentFilePath = filePath;
     if (meta && meta.fsPath) {
       try {
-        agentFilePath = realpathSync(meta.fsPath);
+        agentFilePath = realPath(meta.fsPath);
       } catch {
         agentFilePath = Buffer.isBuffer(meta.fsPath) ? meta.fsPath.toString('utf8') : meta.fsPath;
       }
