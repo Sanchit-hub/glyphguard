@@ -1,0 +1,62 @@
+{
+  "name": "glyphguard",
+  "version": "1.0.0",
+  "description": "Catch hidden instructions aimed at AI agents (invisible Unicode, bidi tricks, look-alike letters, hidden comments) before your agent reads them. Zero dependencies, offline, CI-ready.",
+  "keywords": [
+    "prompt-injection",
+    "ai-security",
+    "unicode",
+    "invisible-characters",
+    "trojan-source",
+    "ascii-smuggling",
+    "llm",
+    "security",
+    "sarif",
+    "ci",
+    "claude",
+    "cursor",
+    "copilot",
+    "agents",
+    "github-action",
+    "pre-commit"
+  ],
+  "homepage": "https://github.com/Sanchit-hub/glyphguard#readme",
+  "bugs": {
+    "url": "https://github.com/Sanchit-hub/glyphguard/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sanchit-hub/glyphguard.git"
+  },
+  "license": "MIT",
+  "author": "Sanchit Thareja",
+  "type": "module",
+  "main": "./src/scan.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/scan.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "glyphguard": "bin/glyphguard.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "schema/",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test test/benign.test.js test/cli.test.js test/rules.test.js test/snapshot.test.js test/policy.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

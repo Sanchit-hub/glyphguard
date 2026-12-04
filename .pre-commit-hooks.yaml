@@ -1,0 +1,8 @@
+- id: glyphguard
+  name: GlyphGuard
+  description: Find hidden instructions aimed at AI agents (invisible Unicode, bidi tricks, look-alike letters, hidden comments)
+  entry: glyphguard
+  language: node
+  types: [text]
+  pass_filenames: true
+  minimum_pre_commit_version: '2.9.0'

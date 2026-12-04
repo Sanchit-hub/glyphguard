@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a missed attack (security)
+    url: https://github.com/Sanchit-hub/glyphguard/security/advisories/new
+    about: Please report bypasses privately so they can be fixed before they are public.
+  - name: Questions and ideas
+    url: https://github.com/Sanchit-hub/glyphguard/discussions
+    about: Ask how to use GlyphGuard or discuss ideas.

@@ -1,0 +1,31 @@
+name: False positive
+description: GlyphGuard flagged normal text
+labels: [false-positive]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Normal text in any language should produce no findings.
+        Copying and pasting can drop invisible characters, so please describe the text with escapes (for example `\u200C`) or attach the file.
+  - type: textarea
+    id: output
+    attributes:
+      label: GlyphGuard output
+      description: The finding lines, including the rule ID (e.g. GG004).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The text that was flagged
+      description: What language or content is it, and why is it normal? Attach the file or give the characters as escapes.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: GlyphGuard version
+      description: Output of `npx glyphguard --version`
+    validations:
+      required: true

@@ -1,0 +1,115 @@
+name: 'GlyphGuard'
+description: 'Find hidden instructions aimed at AI agents: invisible Unicode, bidi tricks, look-alike letters and hidden comments'
+author: 'Sanchit Thareja'
+branding:
+  icon: 'eye'
+  color: 'purple'
+inputs:
+  path:
+    description: 'File or folder to scan'
+    required: false
+    default: '.'
+  fail-on:
+    description: 'Fail the check on findings at or above this severity: high, medium, low, or none. Defaults to the config file value, then high.'
+    required: false
+    default: ''
+  changed:
+    description: 'Optional git ref (e.g. origin/main): scan only files changed since it. Needs actions/checkout with fetch-depth: 0.'
+    required: false
+    default: ''
+  exclude:
+    description: 'Optional globs to skip, one per line'
+    required: false
+    default: ''
+  config:
+    description: 'Optional path to a config file, or "none" to ignore config files (default: .glyphguard.json in the working directory, if present)'
+    required: false
+    default: ''
+  sarif:
+    description: 'Upload results to GitHub Code Scanning (Security tab). Skipped with a warning when the repository does not allow it.'
+    required: false
+    default: 'true'
+outputs:
+  sarif-file:
+    description: 'Path to the SARIF report, when sarif is true'
+    value: ${{ steps.sarif.outputs.sarif-file }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Prepare GlyphGuard arguments
+      id: args
+      shell: bash
+      env:
+        GLYPHGUARD_CHANGED: ${{ inputs.changed }}
+        GLYPHGUARD_EXCLUDE: ${{ inputs.exclude }}
+        GLYPHGUARD_CONFIG: ${{ inputs.config }}
+      run: |
+        args_file="$(mktemp "${RUNNER_TEMP:-/tmp}/glyphguard-args-XXXXXX")"
+        : > "$args_file"
+        if [ -n "$GLYPHGUARD_CHANGED" ]; then printf '%s\0%s\0' --changed "$GLYPHGUARD_CHANGED" >> "$args_file"; fi
+        if [ "$GLYPHGUARD_CONFIG" = "none" ]; then printf '%s\0' --no-config >> "$args_file";
+        elif [ -n "$GLYPHGUARD_CONFIG" ]; then printf '%s\0%s\0' --config "$GLYPHGUARD_CONFIG" >> "$args_file"; fi
+        while IFS= read -r pattern; do
+          pattern="${pattern#"${pattern%%[![:space:]]*}"}"
+          pattern="${pattern%"${pattern##*[![:space:]]}"}"
+          if [ -n "$pattern" ]; then printf '%s\0%s\0' --exclude "$pattern" >> "$args_file"; fi
+        done <<< "$GLYPHGUARD_EXCLUDE"
+        echo "args-file=$args_file" >> "$GITHUB_OUTPUT"
+
+    - name: Generate SARIF report
+      id: sarif
+      if: inputs.sarif == 'true'
+      shell: bash
+      env:
+        GLYPHGUARD_PATH: ${{ inputs.path }}
+        GLYPHGUARD_ARGS_FILE: ${{ steps.args.outputs.args-file }}
+      run: |
+        extra=(); while IFS= read -r -d '' a; do extra+=("$a"); done < "$GLYPHGUARD_ARGS_FILE"
+        sarif_dir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/glyphguard-${GITHUB_RUN_ID:-0}-XXXXXX")"
+        sarif_path="$sarif_dir/glyphguard.sarif"
+        # Scanned file names are untrusted: stop GitHub from reading workflow commands in this output.
+        token="glyphguard-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+        echo "::stop-commands::$token"
+        status=0
+        node "$GITHUB_ACTION_PATH/bin/glyphguard.js" --format sarif --fail-on none "${extra[@]}" -- "$GLYPHGUARD_PATH" > "$sarif_path" || status=$?
+        echo "::$token::"
+        if [ "$status" -ne 0 ]; then exit "$status"; fi
+        echo "sarif-file=$sarif_path" >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF report
+      if: inputs.sarif == 'true'
+      # Code Scanning is not available on every repository (for example private repos without
+      # GitHub Advanced Security, or workflows without security-events: write). Never fail the
+      # check for that: findings still show as annotations and in the log below.
+      continue-on-error: true
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: ${{ steps.sarif.outputs.sarif-file }}
+        category: glyphguard
+
+    - name: Annotate findings
+      shell: bash
+      env:
+        GLYPHGUARD_PATH: ${{ inputs.path }}
+        GLYPHGUARD_ARGS_FILE: ${{ steps.args.outputs.args-file }}
+      run: |
+        extra=(); while IFS= read -r -d '' a; do extra+=("$a"); done < "$GLYPHGUARD_ARGS_FILE"
+        node "$GITHUB_ACTION_PATH/bin/glyphguard.js" --format github --fail-on none "${extra[@]}" -- "$GLYPHGUARD_PATH"
+
+    - name: Run GlyphGuard
+      shell: bash
+      env:
+        GLYPHGUARD_PATH: ${{ inputs.path }}
+        GLYPHGUARD_FAIL_ON: ${{ inputs.fail-on }}
+        GLYPHGUARD_ARGS_FILE: ${{ steps.args.outputs.args-file }}
+        FORCE_COLOR: '1'
+      run: |
+        extra=(); while IFS= read -r -d '' a; do extra+=("$a"); done < "$GLYPHGUARD_ARGS_FILE"
+        if [ -n "$GLYPHGUARD_FAIL_ON" ]; then extra+=(--fail-on "$GLYPHGUARD_FAIL_ON"); fi
+        # Scanned file names and text are untrusted: stop GitHub from reading workflow commands in this output.
+        token="glyphguard-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+        echo "::stop-commands::$token"
+        status=0
+        node "$GITHUB_ACTION_PATH/bin/glyphguard.js" "${extra[@]}" -- "$GLYPHGUARD_PATH" || status=$?
+        echo "::$token::"
+        exit "$status"

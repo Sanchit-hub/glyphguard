@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Sanchit-hub/glyphguard/main/schema/glyphguard.schema.json",
+  "title": "GlyphGuard configuration (.glyphguard.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "failOn": {
+      "description": "Exit with code 1 when a finding is at or above this severity.",
+      "enum": ["high", "medium", "low", "none"],
+      "default": "high"
+    },
+    "maxSize": {
+      "description": "Skip files larger than this many bytes.",
+      "type": "integer",
+      "minimum": 0,
+      "default": 5000000
+    },
+    "exclude": {
+      "description": "Gitignore-style globs for files or folders to skip, e.g. \"test/fixtures/**\" or \"*.min.js\".",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "rules": {
+      "description": "Turn rules off or change their severity.",
+      "type": "object",
+      "propertyNames": { "enum": ["GG001", "GG002", "GG003", "GG004", "GG005", "GG006", "GG007", "GG010", "GG011", "GG012"] },
+      "additionalProperties": { "enum": ["off", "low", "medium", "high"] }
+    },
+    "inlineIgnore": {
+      "description": "Honour glyphguard-ignore comments in scanned files (they can never hide high findings).",
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "$schema": "./schema/glyphguard.schema.json",
+  "exclude": ["test"]
+}

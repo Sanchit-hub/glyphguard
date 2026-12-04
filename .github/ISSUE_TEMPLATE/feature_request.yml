@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a new detection, option or integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like GlyphGuard to do?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples or references
+      description: For a new detection, links to the technique and a benign example that must not be flagged.
